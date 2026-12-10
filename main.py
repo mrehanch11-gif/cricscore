@@ -3,12 +3,12 @@
 import tkinter as tk
 
 from frontend import themes
-from frontend.login_screen import LoginScreen
+from frontend.splash_screen import SplashScreen
 
 
 # App owns the maximized window and the active screen.
 class App(tk.Tk):
-    # This method sets up the window and fades in the login screen.
+    # This method sets up the window and fades in the splash screen.
     def __init__(self):
         super().__init__()
         self.title("CricScore")
@@ -19,7 +19,7 @@ class App(tk.Tk):
         self.__current_screen = None
         self.state("zoomed")
         self.attributes("-alpha", 0.0)
-        self.show_screen(LoginScreen)
+        self.show_screen(SplashScreen)
         self.__alpha = 0.0
         self.after(30, self.fade_in)
 
