@@ -95,7 +95,7 @@ class DashboardScreen(tk.Frame):
             button = RoundedButton(
                 row,
                 item,
-                self.show_coming_soon,
+                self.get_menu_action(item),
                 button_color=themes.PITCH_GREEN,
                 hover_color=themes.FIELD_GREEN,
                 width=150,
@@ -371,3 +371,51 @@ class DashboardScreen(tk.Frame):
         row.configure(bg=themes.PITCH_GREEN)
         for child in row.winfo_children():
             child.configure(bg=themes.PITCH_GREEN)
+
+    # This method selects the screen action for one menu label.
+    def get_menu_action(self, item):
+        actions = {
+            "Manage Teams": self.open_team_screen,
+            "Create Match": self.open_match_setup,
+            "Score Match": self.open_scoring,
+            "View Scorecards": self.open_scorecards,
+            "Match History": self.open_history,
+            "Manage Users": self.open_users,
+        }
+        return actions.get(item, self.show_coming_soon)
+
+    # This method opens team management.
+    def open_team_screen(self):
+        from frontend.team_screen import TeamScreen
+
+        fade_switch(self.app, TeamScreen)
+
+    # This method opens match setup.
+    def open_match_setup(self):
+        from frontend.match_setup_screen import MatchSetupScreen
+
+        fade_switch(self.app, MatchSetupScreen)
+
+    # This method opens live scoring.
+    def open_scoring(self):
+        from frontend.scoring_screen import ScoringScreen
+
+        fade_switch(self.app, ScoringScreen)
+
+    # This method opens scorecards.
+    def open_scorecards(self):
+        from frontend.scorecard_screen import ScorecardScreen
+
+        fade_switch(self.app, ScorecardScreen)
+
+    # This method opens match history.
+    def open_history(self):
+        from frontend.history_screen import HistoryScreen
+
+        fade_switch(self.app, HistoryScreen)
+
+    # This method opens user management.
+    def open_users(self):
+        from frontend.users_screen import UsersScreen
+
+        fade_switch(self.app, UsersScreen)

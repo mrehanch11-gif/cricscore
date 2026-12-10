@@ -144,3 +144,35 @@ class AuthManager:
                 break
 
         return "Invalid username or password."
+
+    # This method returns user records without password secrets.
+    def get_all_users(self):
+        records = self.storage.load("users.json")
+        users = []
+        if not isinstance(records, list):
+            return users
+        for record in records:
+            if not isinstance(record, dict):
+                continue
+            user = {}
+            for key, value in record.items():
+                if key not in ("password_hash", "salt"):
+                    user[key] = value
+            users.append(user)
+        return users
+
+    # This method deletes a user by username.
+    def delete_user(self, username):
+        records = self.storage.load("users.json")
+        if not isinstance(records, list):
+            return False
+        kept_users = []
+        deleted = False
+        for record in records:
+            if isinstance(record, dict) and str(record.get("username", "")).lower() == str(username).lower():
+                deleted = True
+            else:
+                kept_users.append(record)
+        if deleted:
+            self.storage.save("users.json", kept_users)
+        return deleted

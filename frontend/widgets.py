@@ -485,21 +485,21 @@ def apply_ttk_style():
 
 
 # This helper fades the old screen, switches, and fades in the new one.
-def fade_switch(app, new_screen):
-    _fade_out_screen(app, new_screen, 1.0)
+def fade_switch(app, new_screen, **kwargs):
+    _fade_out_screen(app, new_screen, kwargs, 1.0)
 
 
 # This helper fades the window until it is ready to switch screens.
-def _fade_out_screen(app, new_screen, alpha):
+def _fade_out_screen(app, new_screen, kwargs, alpha):
     alpha -= 0.14
     if alpha <= 0.3:
         alpha = 0.3
         app.attributes("-alpha", alpha)
-        app.show_screen(new_screen)
+        app.show_screen(new_screen, **kwargs)
         _fade_in_screen(app, alpha)
     else:
         app.attributes("-alpha", alpha)
-        app.after(25, _fade_out_screen, app, new_screen, alpha)
+        app.after(25, _fade_out_screen, app, new_screen, kwargs, alpha)
 
 
 # This helper fades the new screen back to full visibility.
