@@ -3,7 +3,7 @@
         "name": "Pakistan",
         "players": [
             {
-                "name": "ali",
+                "name": "Babar Azam",
                 "role": "Batsman",
                 "runs": 0,
                 "balls": 0,
@@ -15,7 +15,43 @@
                 "wickets": 0
             },
             {
-                "name": "ahmed",
+                "name": "Mohammad Rizwan",
+                "role": "Wicket-keeper",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Fakhar Zaman",
+                "role": "Batsman",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Imam Ul Haq",
+                "role": "Batsman",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Iftikhar Ahmed",
                 "role": "All-rounder",
                 "runs": 0,
                 "balls": 0,
@@ -25,14 +61,86 @@
                 "balls_bowled": 0,
                 "runs_conceded": 0,
                 "wickets": 0
+            },
+            {
+                "name": "Shadab Khan",
+                "role": "All-rounder",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Mohammad Nawaz",
+                "role": "All-rounder",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Shaheen Afridi",
+                "role": "Bowler",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Haris Rauf",
+                "role": "Bowler",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Naseem Shah",
+                "role": "Bowler",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Abdullah Shafique",
+                "role": "Batsman",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
             }
         ]
     },
     {
-        "name": "india",
+        "name": "India",
         "players": [
             {
-                "name": "rohit",
+                "name": "Rohit Sharma",
                 "role": "Batsman",
                 "runs": 0,
                 "balls": 0,
@@ -44,24 +152,7 @@
                 "wickets": 0
             },
             {
-                "name": "virat",
-                "role": "Bowler",
-                "runs": 0,
-                "balls": 0,
-                "fours": 0,
-                "sixes": 0,
-                "is_out": false,
-                "balls_bowled": 0,
-                "runs_conceded": 0,
-                "wickets": 0
-            }
-        ]
-    },
-    {
-        "name": "America",
-        "players": [
-            {
-                "name": "shan",
+                "name": "Shubman Gill",
                 "role": "Batsman",
                 "runs": 0,
                 "balls": 0,
@@ -73,8 +164,104 @@
                 "wickets": 0
             },
             {
-                "name": "salt",
+                "name": "Virat Kohli",
+                "role": "Batsman",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Suryakumar Yadav",
+                "role": "Batsman",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "KL Rahul",
+                "role": "Wicket-keeper",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Hardik Pandya",
+                "role": "All-rounder",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Ravindra Jadeja",
+                "role": "All-rounder",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Jasprit Bumrah",
                 "role": "Bowler",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Mohammed Siraj",
+                "role": "Bowler",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Kuldeep Yadav",
+                "role": "Bowler",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "Axar Patel",
+                "role": "All-rounder",
                 "runs": 0,
                 "balls": 0,
                 "fours": 0,

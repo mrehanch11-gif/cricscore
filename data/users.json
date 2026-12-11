@@ -1,23 +1,23 @@
 [
     {
-        "full_name": "rehan",
-        "username": "rehan",
-        "password_hash": "5af33b997c0d4a2a4271ccfa48d65de115f753df48975c3abc511d19bb643dce",
-        "salt": "f8597af51a7cc4d23ae31d508cab0f49",
+        "full_name": "Admin Demo",
+        "username": "admin_demo",
+        "password_hash": "f5e96cea485150294f9c10fcc66a0946eae6978e18fe1d1ff7a8856e9df8e466",
+        "salt": "053d28c3716c623be0881e973fe71aac",
         "role": "Admin"
     },
     {
-        "full_name": "hamza",
-        "username": "hamza",
-        "password_hash": "ed386b1675d636e47494f19d75ae7bc46abf5a0b5c7a2258c0651d83c119b27a",
-        "salt": "83e13fee16a3d4e32bb24118d5072da2",
+        "full_name": "Scorer Demo",
+        "username": "scorer_demo",
+        "password_hash": "8d927096e51cb8df739eeaf2458f9b9d66c9a56852dd68e95e604a1049e30894",
+        "salt": "f5dff03126590c90c4adef88281c23bf",
         "role": "Scorer"
     },
     {
-        "full_name": "fareed",
-        "username": "fareed",
-        "password_hash": "177de357f2de20f8cf5ac167942af2577d9dfb50196004c07ab55a543e59796e",
-        "salt": "c43aeb879b3131cb4d12c9a61dba2e59",
+        "full_name": "Viewer Demo",
+        "username": "viewer_demo",
+        "password_hash": "bc3555c03112eae79b7f0b25fbe1af9d7f3eb7af0958245597697c7cdca1e4c8",
+        "salt": "ec7f5c3afef6d947431681b41ab2a231",
         "role": "Viewer"
     }
 ]
