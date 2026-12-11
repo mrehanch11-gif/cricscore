@@ -166,7 +166,6 @@ class IconLabel(tk.Label):
             self.__icon_image = ImageTk.PhotoImage(image)
             super().__init__(parent, image=self.__icon_image, bg=themes.CREAM_BALL)
         except (ImportError, OSError):
-            print("Image not found or could not be opened: " + icon_path)
             super().__init__(
                 parent,
                 text=emoji,

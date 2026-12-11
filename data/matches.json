@@ -127,7 +127,7 @@
                 },
                 {
                     "name": "ahmed",
-                    "role": "Batsman",
+                    "role": "All-rounder",
                     "runs": 0,
                     "balls": 0,
                     "fours": 0,
@@ -156,7 +156,7 @@
                 },
                 {
                     "name": "virat",
-                    "role": "Batsman",
+                    "role": "Bowler",
                     "runs": 0,
                     "balls": 0,
                     "fours": 0,

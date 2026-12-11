@@ -98,6 +98,8 @@ class Innings:
 
     # This method applies one delivery and tracks over completion.
     def add_delivery(self, delivery):
+        if self.__new_batsman_needed:
+            raise ValueError("Select the next batsman first.")
         if self.__new_bowler_needed:
             raise ValueError("Select a new bowler before the next over.")
         delivery.apply(self)
@@ -277,6 +279,10 @@ class Match:
     @property
     def scorer_username(self):
         return self.__scorer_username
+
+    # This method assigns a scorer to the match.
+    def set_scorer(self, username):
+        self.__scorer_username = username
 
     # This property returns the match date.
     @property
@@ -555,3 +561,44 @@ class MatchManager:
         for saved_match in matches:
             records.append(saved_match.to_dict())
         self.__storage.save("matches.json", records)
+
+    # This method deletes a match by its ID.
+    def delete(self, match_id):
+        matches = self.load_all()
+        kept_matches = []
+        deleted = False
+        for match in matches:
+            if str(match.match_id) == str(match_id):
+                deleted = True
+            else:
+                kept_matches.append(match)
+        if deleted:
+            records = []
+            for match in kept_matches:
+                records.append(match.to_dict())
+            self.__storage.save("matches.json", records)
+        return deleted
+
+    # This method returns a player's figures from each match played.
+    def get_player_history(self, player_name):
+        history = []
+        search_name = str(player_name).lower()
+        for match in self.load_all():
+            runs = 0
+            balls = 0
+            wickets = 0
+            played = False
+            for innings in match.innings_list:
+                for player in innings.batting_team.players:
+                    if player.name.lower() == search_name:
+                        played = True
+                        runs += player.runs
+                        balls += player.balls
+                for player in innings.bowling_team.players:
+                    if player.name.lower() == search_name:
+                        played = True
+                        wickets += player.wickets
+            if played:
+                title = match.team1.name + " vs " + match.team2.name
+                history.append({"date": match.date, "match_title": title, "runs": runs, "balls": balls, "wickets": wickets})
+        return history

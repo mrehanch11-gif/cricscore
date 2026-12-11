@@ -79,6 +79,8 @@ class DashboardScreen(tk.Frame):
         icons = {
             "Manage Teams": ("teams.png", "👥"),
             "Create Match": ("match.png", "🏟"),
+            "Live Score": ("live.png", "📡"),
+            "Player Stats": ("stats.png", "📊"),
             "Score Match": ("score.png", "🏏"),
             "View Scorecards": ("scorecard.png", "📋"),
             "Match History": ("history.png", "🏆"),
@@ -372,9 +374,12 @@ class DashboardScreen(tk.Frame):
         actions = {
             "Manage Teams": self.open_team_screen,
             "Create Match": self.open_match_setup,
+            "Manage Matches": self.open_manage_matches,
             "Score Match": self.open_scoring,
+            "Live Score": self.open_live_score,
             "View Scorecards": self.open_scorecards,
             "Match History": self.open_history,
+            "Player Stats": self.open_player_stats,
             "Manage Users": self.open_users,
         }
         return actions.get(item, self.show_coming_soon)
@@ -391,11 +396,23 @@ class DashboardScreen(tk.Frame):
 
         self.app.show_screen(MatchSetupScreen)
 
+    # This method opens the administrator match manager.
+    def open_manage_matches(self):
+        from frontend.manage_matches_screen import ManageMatchesScreen
+
+        self.app.show_screen(ManageMatchesScreen)
+
     # This method opens live scoring.
     def open_scoring(self):
         from frontend.scoring_screen import ScoringScreen
 
         self.app.show_screen(ScoringScreen)
+
+    # This method opens the read-only live score screen.
+    def open_live_score(self):
+        from frontend.live_score_screen import LiveScoreScreen
+
+        self.app.show_screen(LiveScoreScreen)
 
     # This method opens scorecards.
     def open_scorecards(self):
@@ -408,6 +425,12 @@ class DashboardScreen(tk.Frame):
         from frontend.history_screen import HistoryScreen
 
         self.app.show_screen(HistoryScreen)
+
+    # This method opens the player statistics screen.
+    def open_player_stats(self):
+        from frontend.player_stats_screen import PlayerStatsScreen
+
+        self.app.show_screen(PlayerStatsScreen)
 
     # This method opens user management.
     def open_users(self):

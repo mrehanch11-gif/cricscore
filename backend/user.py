@@ -79,6 +79,7 @@ class Admin(User):
     def get_menu_items(self):
         menu = ["Manage Teams"]
         menu.append("Create Match")
+        menu.append("Manage Matches")
         menu.append("Score Match")
         menu.append("Live Score")
         menu.append("View Scorecards")

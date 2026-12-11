@@ -3,6 +3,7 @@
 # Har box/frame ka code alag method mein: build_header(), build_form(), build_buttons()
 
 import tkinter as tk
+from datetime import datetime
 from tkinter import ttk
 
 from frontend import themes
@@ -56,8 +57,16 @@ class ScorecardScreen(tk.Frame):
     def load_matches(self):
         self.__matches = self.manager.load_all()
         labels = []
+        self.__match_map = {}
         for match in self.__matches:
-            label = str(match.match_id) + " | " + self.team_name(match.team1) + " vs " + self.team_name(match.team2)
+            if match.status not in ("completed", "live"):
+                continue
+            match_date = match.date
+            try:
+                match_date = datetime.strptime(match.date, "%Y-%m-%d %H:%M:%S").strftime("%d %b %Y")
+            except ValueError:
+                pass
+            label = self.team_name(match.team1) + " vs " + self.team_name(match.team2) + " - " + match_date
             labels.append(label)
             self.__match_map[label] = match
         self.__match_box["values"] = labels

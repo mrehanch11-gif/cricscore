@@ -12,7 +12,7 @@ from frontend.widgets import HoverButton, Toast, apply_ttk_style
 # ScoringScreen records balls and shows the live match score.
 class ScoringScreen(tk.Frame):
     # This method loads the match tools and builds the scoring sections.
-    def __init__(self, app):
+    def __init__(self, app, match_id=None):
         super().__init__(app, bg=themes.CREAM_BALL)
         self.app = app
         from backend.match import MatchManager
@@ -26,6 +26,7 @@ class ScoringScreen(tk.Frame):
         self.__NoBall = NoBall
         self.__Wicket = Wicket
         self.__match = None
+        self.__requested_match_id = match_id
         self.__toast = None
         self.__dialog = None
         self.__match_choices = {}
@@ -47,6 +48,8 @@ class ScoringScreen(tk.Frame):
         self.__control_panel = None
         self.__result_label = None
         self.__scorecard_button = None
+        self.__undo_stack = []
+        self.__undo_button = None
         apply_ttk_style()
         self.build_header()
         self.build_step_match()
@@ -57,6 +60,18 @@ class ScoringScreen(tk.Frame):
         self.build_buttons()
         self.load_matches()
         self.show_step(1)
+        self.open_requested_match()
+
+    # This method opens the match passed by match setup.
+    def open_requested_match(self):
+        if self.__requested_match_id is None:
+            return
+        for label, match in self.__match_choices.items():
+            if str(match.match_id) == str(self.__requested_match_id):
+                self.__match_box.set(label)
+                self.select_match()
+                self.next_to_players()
+                return
 
     # This method creates the back button and match selector.
     def build_header(self):
@@ -167,6 +182,9 @@ class ScoringScreen(tk.Frame):
         self.__control_panel = controls
         swap_button = HoverButton(controls, "Swap strike", self.swap_strike)
         swap_button.pack(side="left", padx=(0, 8))
+        self.__undo_button = HoverButton(controls, "Undo last ball", self.undo_last_ball)
+        self.__undo_button.pack(side="left", padx=(0, 8))
+        self.__undo_button.configure(state="disabled")
         change_button = HoverButton(controls, "Change batsman", self.open_change_batsman)
         change_button.pack(side="left")
         self.__event_panel = tk.Frame(self.__step_scoring, bg=themes.CREAM_BALL, padx=12, pady=8)
@@ -216,6 +234,7 @@ class ScoringScreen(tk.Frame):
         if self.__match.current_innings is not None:
             self.show_step(3)
             self.refresh_scoreboard()
+            self.resume_pending_event()
 
     # This method moves to player setup for the selected match.
     def next_to_players(self):
@@ -225,6 +244,7 @@ class ScoringScreen(tk.Frame):
         if self.__match.current_innings is not None and not self.__match.innings_finished():
             self.show_step(3)
             self.refresh_scoreboard()
+            self.resume_pending_event()
             return
         for team_value in (self.__match.team1, self.__match.team2):
             team = self.resolve_team(team_value)
@@ -256,11 +276,28 @@ class ScoringScreen(tk.Frame):
         self.__start_fields["Non-striker"]["values"] = self.__batting_choices
         self.__start_fields["Bowler"]["values"] = self.__bowling_choices
         self.__player_choices = self.__batting_choices + self.__bowling_choices
-        for field_name in ("Striker", "Non-striker"):
-            if self.__batting_choices:
-                self.__start_fields[field_name].current(0)
+        if self.__batting_choices:
+            self.__start_fields["Striker"].current(0)
+        if len(self.__batting_choices) > 1:
+            self.__start_fields["Non-striker"].current(1)
+        elif self.__batting_choices:
+            self.__start_fields["Non-striker"].current(0)
         if self.__bowling_choices:
             self.__start_fields["Bowler"].current(0)
+
+    # This method restores any player prompt for a saved live match.
+    def resume_pending_event(self):
+        innings = self.__match.current_innings
+        if innings is None:
+            return
+        if self.__match.needs_new_batsman():
+            self.open_player_dialog("Next batsman", "batsman")
+        elif self.__match.needs_new_bowler():
+            self.open_player_dialog("Next bowler", "bowler")
+        else:
+            self.__event_panel.pack_forget()
+            for button in self.__run_buttons:
+                button.configure(state="normal")
 
     # This method returns the names from one team roster.
     def team_player_names(self, team_value):
@@ -387,11 +424,18 @@ class ScoringScreen(tk.Frame):
         if self.__match is None or self.__match.current_innings is None:
             self.__toast = Toast(self, "Choose and start a match first", "error")
             return
+        self.__undo_stack.append(self.__match.to_dict())
+        if len(self.__undo_stack) > 30:
+            self.__undo_stack.pop(0)
+        self.__undo_button.configure(state="normal")
         try:
             self.__match.add_delivery(delivery)
             self.match_manager.save(self.__match)
             self.refresh_scoreboard()
         except ValueError as error:
+            self.__undo_stack.pop()
+            if not self.__undo_stack:
+                self.__undo_button.configure(state="disabled")
             self.__toast = Toast(self, str(error), "error")
             return
         if flash:
@@ -423,6 +467,24 @@ class ScoringScreen(tk.Frame):
         self.__match.current_innings.swap_strike()
         self.match_manager.save(self.__match)
         self.refresh_scoreboard()
+
+    # This method restores and saves the previous ball state.
+    def undo_last_ball(self):
+        if not self.__undo_stack:
+            return
+        from backend.match import Match
+
+        previous_state = self.__undo_stack.pop()
+        self.__match = Match.from_dict(previous_state)
+        self.match_manager.save(self.__match)
+        if self.__undo_stack:
+            self.__undo_button.configure(state="normal")
+        else:
+            self.__undo_button.configure(state="disabled")
+        self.update_player_choices()
+        self.show_step(3)
+        self.refresh_scoreboard()
+        self.resume_pending_event()
 
     # This method briefly highlights the score after a boundary or wicket.
     def flash_score(self):
@@ -512,11 +574,15 @@ class ScoringScreen(tk.Frame):
             return
         try:
             if self.__event_type == "batsman":
-                self.__match.set_new_batsman(name)
+                selected = self.__match.set_new_batsman(name)
             elif self.__event_type == "bowler":
-                self.__match.set_new_bowler(name)
+                selected = self.__match.set_new_bowler(name)
             else:
                 self.__match.replace_batsman(self.__old_batter_combo.get(), name)
+                selected = True
+            if not selected:
+                self.__toast = Toast(self, "This player cannot be selected", "error")
+                return
             self.match_manager.save(self.__match)
         except ValueError as error:
             self.__toast = Toast(self, str(error), "error")

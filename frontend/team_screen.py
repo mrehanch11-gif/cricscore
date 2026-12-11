@@ -66,8 +66,9 @@ class TeamScreen(tk.Frame):
         self.__role_box.current(0)
         self.__add_player_button = HoverButton(form, "Add player", self.add_player)
         self.__add_player_button.grid(row=1, column=3, padx=6)
-        self.__remove_player_button = HoverButton(form, "Remove selected player", self.remove_player, button_color=themes.LEATHER_RED)
-        self.__remove_player_button.grid(row=1, column=4, padx=6)
+        if self.app.current_user.role != "Scorer":
+            self.__remove_player_button = HoverButton(form, "Remove selected player", self.remove_player, button_color=themes.LEATHER_RED)
+            self.__remove_player_button.grid(row=1, column=4, padx=6)
         self.__delete_team_button = None
         if self.app.current_user.role == "Admin":
             self.__delete_team_button = HoverButton(form, "Delete team", self.delete_team, button_color=themes.LEATHER_RED)

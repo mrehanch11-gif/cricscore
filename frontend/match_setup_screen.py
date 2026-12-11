@@ -27,6 +27,9 @@ class MatchSetupScreen(tk.Frame):
         self.__scorers = []
         self.__team_one = None
         self.__team_two = None
+        self.__created_match_id = None
+        self.__button_area = None
+        self.__manage_button = None
         apply_ttk_style()
         self.build_header()
         self.build_form()
@@ -83,8 +86,9 @@ class MatchSetupScreen(tk.Frame):
     def build_buttons(self):
         button_area = tk.Frame(self, bg=themes.CREAM_BALL, padx=24, pady=12)
         button_area.pack(fill="x")
-        manage_button = HoverButton(button_area, "Manage Teams", self.open_team_screen)
-        manage_button.pack(side="left", ipadx=18, ipady=7)
+        self.__button_area = button_area
+        self.__manage_button = HoverButton(button_area, "Manage Teams", self.open_team_screen)
+        self.__manage_button.pack(side="left", ipadx=18, ipady=7)
         self.__create_button = HoverButton(button_area, "Create match", self.create_match)
         self.__create_button.pack(side="right", ipadx=30, ipady=7)
 
@@ -157,7 +161,7 @@ class MatchSetupScreen(tk.Frame):
         scorer_username = self.app.current_user.username
         if self.app.current_user.role != "Scorer":
             scorer_username = self.__scorer.get()
-        self.match_manager.create_match(
+        match = self.match_manager.create_match(
             first_team,
             second_team,
             int(self.__overs.get()),
@@ -165,8 +169,21 @@ class MatchSetupScreen(tk.Frame):
             self.__decision.get(),
             scorer_username,
         )
-        self.__toast = Toast(self, "Match created", "success")
-        self.after(1000, self.go_back)
+        self.__created_match_id = match.match_id
+        self.__create_button.pack_forget()
+        self.__manage_button.pack_forget()
+        message = tk.Label(self.__button_area, text="Match created", bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.HEADER_FONT)
+        message.pack(side="left", padx=12)
+        start_button = HoverButton(self.__button_area, "Start scoring now", self.start_created_match)
+        start_button.pack(side="right", ipadx=20, ipady=7, padx=6)
+        back_button = HoverButton(self.__button_area, "Back to dashboard", self.go_back)
+        back_button.pack(side="right", ipadx=20, ipady=7, padx=6)
+
+    # This method opens scoring directly for the new match.
+    def start_created_match(self):
+        from frontend.scoring_screen import ScoringScreen
+
+        self.app.show_screen(ScoringScreen, match_id=self.__created_match_id)
 
     # This method opens team management and returns here afterward.
     def open_team_screen(self):
