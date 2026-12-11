@@ -23,7 +23,7 @@ class Team:
         return self.__players
 
     # This method validates a name and adds a new player.
-    def add_player(self, name):
+    def add_player(self, name, role="Batsman"):
         if not isinstance(name, str) or not name.strip():
             return False, "Enter a player name."
         for character in name:
@@ -32,7 +32,9 @@ class Team:
         for player in self.__players:
             if player.name.lower() == name.strip().lower():
                 return False, "That player already exists."
-        self.__players.append(Player(name.strip()))
+        if len(self.__players) >= 11:
+            return False, "A team cannot have more than 11 players."
+        self.__players.append(Player(name.strip(), role))
         return True, ""
 
     # This method removes a player by name.

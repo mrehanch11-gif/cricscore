@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from frontend import themes
-from frontend.widgets import GradientFrame, HoverButton, apply_ttk_style, fade_switch
+from frontend.widgets import HoverButton, apply_ttk_style
 
 
 # HistoryScreen lists completed matches and opens their scorecards.
@@ -25,10 +25,10 @@ class HistoryScreen(tk.Frame):
 
     # This method creates the page title and dashboard back button.
     def build_header(self):
-        header = GradientFrame(self, themes.PITCH_GREEN, themes.FIELD_GREEN, height=68)
+        header = tk.Frame(self, bg=themes.PITCH_GREEN, height=68, padx=24, pady=10)
         header.pack(fill="x")
-        body = header.content
-        body.configure(bg=themes.PITCH_GREEN, padx=24, pady=10)
+        header.pack_propagate(False)
+        body = header
         back = HoverButton(body, "← Back to Dashboard", self.go_back)
         back.pack(side="left")
         title = tk.Label(body, text="Match History", bg=themes.PITCH_GREEN, fg=themes.WHITE, font=themes.HEADER_FONT)
@@ -72,10 +72,10 @@ class HistoryScreen(tk.Frame):
             return
         from frontend.scorecard_screen import ScorecardScreen
 
-        fade_switch(self.app, ScorecardScreen, match_id=selected[0])
+        self.app.show_screen(ScorecardScreen, match_id=selected[0])
 
     # This method returns to the dashboard.
     def go_back(self):
         from frontend.dashboard_screen import DashboardScreen
 
-        fade_switch(self.app, DashboardScreen)
+        self.app.show_screen(DashboardScreen)

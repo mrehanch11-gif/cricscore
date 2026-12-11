@@ -6,7 +6,7 @@ import tkinter as tk
 from backend.auth import AuthManager
 from backend.user import User
 from frontend import themes
-from frontend.widgets import BackgroundImage, ModernEntry, RoundedButton, RoundedCard, Toast, fade_switch, slide_up
+from frontend.widgets import BackgroundImage, HoverButton, ModernEntry, Toast
 
 
 # LoginScreen displays the brand and sign-in card.
@@ -41,13 +41,12 @@ class LoginScreen(tk.Frame):
         self.__brand.place(relx=0.25, rely=0.5, anchor="center")
         self.build_brand()
 
-        self.__card = RoundedCard(self, bg=themes.CREAM_BALL, width=430, height=420)
-        self.__card.place(relx=0.75, rely=0.62, anchor="center")
-        self.__card_body = self.__card.content
-        self.__card_body.configure(padx=24, pady=24)
+        self.__card = tk.Frame(self, bg=themes.CREAM_BALL, relief="flat", bd=0, padx=24, pady=24, width=430, height=420)
+        self.__card.pack_propagate(False)
+        self.__card.place(relx=0.75, rely=0.5, anchor="center")
+        self.__card_body = self.__card
         self.build_form()
         self.build_buttons()
-        slide_up(self.__card, 0.5)
 
     # This method displays the logo, title, and animated tagline.
     def build_brand(self):
@@ -97,9 +96,8 @@ class LoginScreen(tk.Frame):
 
     # This method creates the login button and registration link.
     def build_buttons(self):
-        button = RoundedButton(self.__card_body, "Log in", self.handle_login, width=320, height=50)
+        button = HoverButton(self.__card_body, "Log in", self.handle_login)
         button.pack(fill="x", pady=(8, 16))
-        self.after(450, button.pulse_once)
         self.__register_link = tk.Label(
             self.__card_body,
             text="Don't have an account? Register",
@@ -151,11 +149,11 @@ class LoginScreen(tk.Frame):
     def open_dashboard(self):
         from frontend.dashboard_screen import DashboardScreen
 
-        fade_switch(self.app, DashboardScreen)
+        self.app.show_screen(DashboardScreen)
 
     # This method opens the registration page.
     def open_register(self, event=None):
         from frontend.register_screen import RegisterScreen
 
         self.unbind_all("<Return>")
-        fade_switch(self.app, RegisterScreen)
+        self.app.show_screen(RegisterScreen)

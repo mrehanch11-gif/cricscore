@@ -5,7 +5,7 @@ from tkinter import ttk
 
 from backend.auth import AuthManager
 from frontend import themes
-from frontend.widgets import GradientFrame, HoverButton, Toast, apply_ttk_style, fade_switch
+from frontend.widgets import HoverButton, Toast, apply_ttk_style
 
 
 # UsersScreen lets an administrator review and delete accounts.
@@ -26,10 +26,10 @@ class UsersScreen(tk.Frame):
 
     # This method creates the page title and dashboard back button.
     def build_header(self):
-        header = GradientFrame(self, themes.PITCH_GREEN, themes.FIELD_GREEN, height=68)
+        header = tk.Frame(self, bg=themes.PITCH_GREEN, height=68, padx=24, pady=10)
         header.pack(fill="x")
-        body = header.content
-        body.configure(bg=themes.PITCH_GREEN, padx=24, pady=10)
+        header.pack_propagate(False)
+        body = header
         back = HoverButton(body, "← Back to Dashboard", self.go_back)
         back.pack(side="left")
         title = tk.Label(body, text="Manage Users", bg=themes.PITCH_GREEN, fg=themes.WHITE, font=themes.HEADER_FONT)
@@ -41,6 +41,7 @@ class UsersScreen(tk.Frame):
         area.pack(fill="both", expand=True)
         area.grid_rowconfigure(0, weight=1)
         area.grid_columnconfigure(0, weight=1)
+        area.grid_columnconfigure(1, weight=1)
         self.__table = ttk.Treeview(area, columns=("username", "role"), show="headings", style="CricScore.Treeview")
         self.__table.heading("#0", text="Name")
         self.__table.heading("username", text="Username")
@@ -48,7 +49,46 @@ class UsersScreen(tk.Frame):
         self.__table.column("#0", width=320, anchor="w")
         self.__table.column("username", width=260, anchor="w")
         self.__table.column("role", width=180, anchor="center")
-        self.__table.grid(row=0, column=0, sticky="nsew")
+        self.__table.grid(row=0, column=0, sticky="nsew", padx=(0, 18))
+        self.build_add_user_form(area)
+
+    # This method builds the administrator account form beside the table.
+    def build_add_user_form(self, parent):
+        form = tk.Frame(parent, bg=themes.CREAM_BALL)
+        form.grid(row=0, column=1, sticky="new")
+        tk.Label(form, text="Add user", bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.HEADER_FONT).pack(anchor="w", pady=(0, 10))
+        self.__new_name = self.add_user_field(form, "Full name")
+        self.__new_username = self.add_user_field(form, "Username")
+        tk.Label(form, text="Role", bg=themes.CREAM_BALL, fg=themes.INK, font=themes.LABEL_FONT).pack(anchor="w")
+        self.__new_role = ttk.Combobox(form, values=("Admin", "Scorer", "Viewer"), state="readonly", style="CricScore.TCombobox")
+        self.__new_role.pack(fill="x", pady=(3, 10))
+        self.__new_role.current(2)
+        self.__new_password = self.add_user_field(form, "Password", True)
+        add_button = HoverButton(form, "Add user", self.handle_add_user)
+        add_button.pack(fill="x", pady=(12, 0))
+
+    # This method adds a labelled entry to the add-user form.
+    def add_user_field(self, parent, label_text, hidden=False):
+        tk.Label(parent, text=label_text, bg=themes.CREAM_BALL, fg=themes.INK, font=themes.LABEL_FONT).pack(anchor="w")
+        entry = tk.Entry(parent, show="*" if hidden else "", font=themes.ENTRY_FONT)
+        entry.pack(fill="x", pady=(3, 10))
+        return entry
+
+    # This method validates and saves an account made by the administrator.
+    def handle_add_user(self):
+        full_name = self.__new_name.get().strip()
+        username = self.__new_username.get().strip()
+        role = self.__new_role.get()
+        password = self.__new_password.get()
+        success, message = self.auth.admin_add_user(full_name, username, role, password)
+        if success:
+            self.__new_name.delete(0, "end")
+            self.__new_username.delete(0, "end")
+            self.__new_password.delete(0, "end")
+            self.load_users()
+            self.__toast = Toast(self, "User added", "success")
+        else:
+            self.__toast = Toast(self, message, "error")
 
     # This method adds the delete account button.
     def build_buttons(self):
@@ -121,4 +161,4 @@ class UsersScreen(tk.Frame):
     def go_back(self):
         from frontend.dashboard_screen import DashboardScreen
 
-        fade_switch(self.app, DashboardScreen)
+        self.app.show_screen(DashboardScreen)

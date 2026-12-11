@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from frontend import themes
-from frontend.widgets import GradientFrame, HoverButton, Toast, apply_ttk_style, fade_switch
+from frontend.widgets import HoverButton, Toast, apply_ttk_style
 
 
 # MatchSetupScreen collects match teams, overs, toss, and scorer.
@@ -35,10 +35,10 @@ class MatchSetupScreen(tk.Frame):
 
     # This method creates the title bar and dashboard back button.
     def build_header(self):
-        header = GradientFrame(self, themes.PITCH_GREEN, themes.FIELD_GREEN, height=68)
+        header = tk.Frame(self, bg=themes.PITCH_GREEN, height=68, padx=24, pady=10)
         header.pack(fill="x")
-        body = header.content
-        body.configure(bg=themes.PITCH_GREEN, padx=24, pady=10)
+        header.pack_propagate(False)
+        body = header
         back = HoverButton(body, "← Back to Dashboard", self.go_back)
         back.pack(side="left")
         title = tk.Label(body, text="Create Match", bg=themes.PITCH_GREEN, fg=themes.WHITE, font=themes.HEADER_FONT)
@@ -53,11 +53,21 @@ class MatchSetupScreen(tk.Frame):
         self.__team_one = self.add_combo(area, "Team 1", 0, 0)
         self.__team_two = self.add_combo(area, "Team 2", 0, 1)
         self.__overs = self.add_combo(area, "Overs", 1, 0)
-        self.__toss_winner = self.add_combo(area, "Toss winner", 1, 1)
         self.__decision = self.add_combo(area, "Toss decision", 2, 0)
+        self.__toss_winner = self.add_entry(area, "Toss winner", 1, 1)
         self.__scorer = self.add_combo(area, "Scorer", 2, 1)
-        self.__team_one.bind("<<ComboboxSelected>>", self.update_toss_options)
-        self.__team_two.bind("<<ComboboxSelected>>", self.update_toss_options)
+        if self.app.current_user.role == "Scorer":
+            self.__scorer.master.grid_remove()
+
+    # This method creates a labeled text entry.
+    def add_entry(self, parent, label_text, row, column):
+        section = tk.Frame(parent, bg=themes.CREAM_BALL)
+        section.grid(row=row, column=column, sticky="ew", padx=12, pady=12)
+        label = tk.Label(section, text=label_text, bg=themes.CREAM_BALL, fg=themes.INK, font=themes.LABEL_FONT)
+        label.pack(anchor="w", pady=(0, 5))
+        entry = tk.Entry(section, font=themes.ENTRY_FONT)
+        entry.pack(fill="x")
+        return entry
 
     # This method creates a labeled read-only selector.
     def add_combo(self, parent, label_text, row, column):
@@ -73,16 +83,23 @@ class MatchSetupScreen(tk.Frame):
     def build_buttons(self):
         button_area = tk.Frame(self, bg=themes.CREAM_BALL, padx=24, pady=12)
         button_area.pack(fill="x")
+        manage_button = HoverButton(button_area, "Manage Teams", self.open_team_screen)
+        manage_button.pack(side="left", ipadx=18, ipady=7)
         self.__create_button = HoverButton(button_area, "Create match", self.create_match)
-        self.__create_button.pack(anchor="e", ipadx=30, ipady=7)
+        self.__create_button.pack(side="right", ipadx=30, ipady=7)
 
     # This method loads eligible teams and registered scorers.
     def load_options(self):
         all_teams = self.team_manager.load_all()
         self.__teams = []
+        needs_players = False
         for team in all_teams:
             if len(team.players) >= 2:
                 self.__teams.append(team)
+            else:
+                needs_players = True
+        if needs_players:
+            self.__toast = Toast(self, "Add players in Manage Teams first", "info")
         team_names = []
         for team in self.__teams:
             team_names.append(team.name)
@@ -112,20 +129,8 @@ class MatchSetupScreen(tk.Frame):
         self.__scorer["values"] = scorer_names
         if scorer_names:
             self.__scorer.current(0)
-        self.update_toss_options()
-
-    # This method updates the toss winner choices to the selected teams.
-    def update_toss_options(self, event=None):
-        team_names = []
-        first_name = self.__team_one.get()
-        second_name = self.__team_two.get()
-        if first_name:
-            team_names.append(first_name)
-        if second_name and second_name != first_name:
-            team_names.append(second_name)
-        self.__toss_winner["values"] = team_names
-        if team_names and self.__toss_winner.get() not in team_names:
-            self.__toss_winner.set(team_names[0])
+        if self.app.current_user.role == "Scorer":
+            self.__scorer.set(self.app.current_user.username)
 
     # This method validates the choices and creates the match.
     def create_match(self):
@@ -137,22 +142,40 @@ class MatchSetupScreen(tk.Frame):
         if first_team == second_team:
             self.__toast = Toast(self, "Choose two different teams", "error")
             return
-        if not self.__scorer.get():
+        if self.app.current_user.role != "Scorer" and not self.__scorer.get():
             self.__toast = Toast(self, "Register a scorer before creating a match", "error")
             return
+        toss_text = self.__toss_winner.get().strip()
+        toss_winner = ""
+        if toss_text.lower() == first_team.lower():
+            toss_winner = first_team
+        elif toss_text.lower() == second_team.lower():
+            toss_winner = second_team
+        if not toss_winner:
+            self.__toast = Toast(self, "Toss winner must match Team 1 or Team 2", "error")
+            return
+        scorer_username = self.app.current_user.username
+        if self.app.current_user.role != "Scorer":
+            scorer_username = self.__scorer.get()
         self.match_manager.create_match(
             first_team,
             second_team,
             int(self.__overs.get()),
-            self.__toss_winner.get(),
+            toss_winner,
             self.__decision.get(),
-            self.__scorer.get(),
+            scorer_username,
         )
         self.__toast = Toast(self, "Match created", "success")
         self.after(1000, self.go_back)
+
+    # This method opens team management and returns here afterward.
+    def open_team_screen(self):
+        from frontend.team_screen import TeamScreen
+
+        self.app.show_screen(TeamScreen, return_screen=MatchSetupScreen)
 
     # This method returns to the dashboard.
     def go_back(self):
         from frontend.dashboard_screen import DashboardScreen
 
-        fade_switch(self.app, DashboardScreen)
+        self.app.show_screen(DashboardScreen)

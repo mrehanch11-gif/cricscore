@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from frontend import themes
-from frontend.widgets import GradientFrame, HoverButton, RoundedButton, Toast, apply_ttk_style, fade_switch
+from frontend.widgets import HoverButton, Toast, apply_ttk_style
 
 
 # ScoringScreen records balls and shows the live match score.
@@ -30,42 +30,75 @@ class ScoringScreen(tk.Frame):
         self.__dialog = None
         self.__match_choices = {}
         self.__score_label = None
+        self.__teams_label = None
+        self.__step_match = None
+        self.__step_scoring = None
         self.__over_frame = None
         self.__start_fields = {}
         self.__player_choices = []
+        self.__batting_choices = []
+        self.__bowling_choices = []
         self.__start_panel = None
         self.__player_panel = None
         self.__bowler_label = None
+        self.__run_buttons = []
+        self.__event_panel = None
+        self.__event_type = ""
+        self.__control_panel = None
+        self.__result_label = None
+        self.__scorecard_button = None
         apply_ttk_style()
         self.build_header()
+        self.build_step_match()
         self.build_form()
         self.build_scoreboard()
         self.build_player_panels()
         self.build_this_over()
         self.build_buttons()
         self.load_matches()
+        self.show_step(1)
 
     # This method creates the back button and match selector.
     def build_header(self):
-        header = GradientFrame(self, themes.PITCH_GREEN, themes.FIELD_GREEN, height=68)
+        header = tk.Frame(self, bg=themes.PITCH_GREEN, height=68, padx=20, pady=9)
         header.pack(fill="x")
-        body = header.content
-        body.configure(bg=themes.PITCH_GREEN, padx=20, pady=9)
+        header.pack_propagate(False)
+        body = header
         back = HoverButton(body, "← Back to Dashboard", self.go_back)
         back.pack(side="left")
         title = tk.Label(body, text="Live Scoring", bg=themes.PITCH_GREEN, fg=themes.WHITE, font=themes.HEADER_FONT)
         title.pack(side="left", padx=16)
-        self.__match_box = ttk.Combobox(body, state="readonly", style="CricScore.TCombobox", width=42)
-        self.__match_box.pack(side="right")
+    # This method builds the match selection step.
+    def build_step_match(self):
+        self.__step_match = tk.Frame(self, bg=themes.CREAM_BALL, padx=32, pady=28)
+        title = tk.Label(self.__step_match, text="Step 1: Which two teams are playing?", bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.TITLE_FONT)
+        title.pack(anchor="w", pady=(0, 14))
+        self.__match_box = ttk.Combobox(self.__step_match, state="readonly", style="CricScore.TCombobox", font=themes.ENTRY_FONT)
+        self.__match_box.pack(fill="x", pady=(0, 14))
         self.__match_box.bind("<<ComboboxSelected>>", self.select_match)
+        button = HoverButton(self.__step_match, "Next", self.next_to_players)
+        button.pack(anchor="e")
+
+    # This method shows only the requested step.
+    def show_step(self, number):
+        self.__step_match.pack_forget()
+        self.__start_panel.pack_forget()
+        self.__step_scoring.pack_forget()
+        if number == 1:
+            self.__step_match.pack(fill="both", expand=True)
+        elif number == 2:
+            self.__start_panel.pack(fill="both", expand=True)
+        else:
+            self.__step_scoring.pack(fill="both", expand=True)
 
     # This method creates the start-innings player selectors.
     def build_form(self):
-        panel = tk.Frame(self, bg=themes.CREAM_BALL, padx=20, pady=10)
-        panel.pack(fill="x")
+        panel = tk.Frame(self, bg=themes.CREAM_BALL, padx=32, pady=28)
         self.__start_panel = panel
-        self.__start_label = tk.Label(panel, text="Select the opening players and bowler", bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.HEADER_FONT)
-        self.__start_label.pack(anchor="w", pady=(0, 6))
+        title = tk.Label(panel, text="Step 2: Select players", bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.TITLE_FONT)
+        title.pack(anchor="w", pady=(0, 10))
+        self.__teams_label = tk.Label(panel, text="", bg=themes.CREAM_BALL, fg=themes.INK, font=themes.HEADER_FONT)
+        self.__teams_label.pack(anchor="w", pady=(0, 14))
         selectors = tk.Frame(panel, bg=themes.CREAM_BALL)
         selectors.pack(fill="x")
         names = ["Striker", "Non-striker", "Bowler"]
@@ -82,8 +115,9 @@ class ScoringScreen(tk.Frame):
 
     # This method creates the large live score and match details.
     def build_scoreboard(self):
-        panel = tk.Frame(self, bg=themes.PITCH_GREEN, padx=20, pady=14)
-        panel.pack(fill="x", padx=20, pady=(4, 12))
+        self.__step_scoring = tk.Frame(self, bg=themes.CREAM_BALL, padx=24, pady=18)
+        panel = tk.Frame(self.__step_scoring, bg=themes.PITCH_GREEN, padx=20, pady=14)
+        panel.pack(fill="x", pady=(0, 12))
         self.__score_label = tk.Label(panel, text="Choose a match", bg=themes.PITCH_GREEN, fg=themes.WHITE, font=themes.SCORE_FONT)
         self.__score_label.pack()
         self.__details_label = tk.Label(panel, text="", bg=themes.PITCH_GREEN, fg=themes.CREAM_BALL, font=themes.HEADER_FONT)
@@ -91,7 +125,7 @@ class ScoringScreen(tk.Frame):
 
     # This method creates batting and bowling player panels.
     def build_player_panels(self):
-        area = tk.Frame(self, bg=themes.CREAM_BALL, padx=20)
+        area = tk.Frame(self.__step_scoring, bg=themes.CREAM_BALL)
         area.pack(fill="x")
         area.grid_columnconfigure(0, weight=2)
         area.grid_columnconfigure(1, weight=1)
@@ -102,7 +136,7 @@ class ScoringScreen(tk.Frame):
 
     # This method creates the row of balls from the current over.
     def build_this_over(self):
-        frame = tk.Frame(self, bg=themes.CREAM_BALL, padx=20, pady=10)
+        frame = tk.Frame(self.__step_scoring, bg=themes.CREAM_BALL, padx=4, pady=10)
         frame.pack(fill="x")
         title = tk.Label(frame, text="This over", bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.HEADER_FONT)
         title.pack(side="left", padx=(0, 12))
@@ -111,7 +145,7 @@ class ScoringScreen(tk.Frame):
 
     # This method creates the ball-scoring buttons.
     def build_buttons(self):
-        panel = tk.Frame(self, bg=themes.CREAM_BALL, padx=20, pady=8)
+        panel = tk.Frame(self.__step_scoring, bg=themes.CREAM_BALL, padx=4, pady=8)
         panel.pack(fill="x")
         runs = [
             ("0", self.score_zero, themes.PITCH_GREEN),
@@ -122,11 +156,22 @@ class ScoringScreen(tk.Frame):
             ("6", self.score_six, themes.SCORE_GOLD),
             ("Wide", self.score_wide, themes.FIELD_GREEN),
             ("No Ball", self.score_no_ball, themes.FIELD_GREEN),
-            ("Wicket", self.score_wicket, themes.LEATHER_RED),
+            ("OUT", self.score_wicket, themes.LEATHER_RED),
         ]
         for text, command, color in runs:
-            button = RoundedButton(panel, text, command, button_color=color, hover_color=themes.FIELD_GREEN, width=100, height=50)
-            button.pack(side="left", fill="x", expand=True, padx=4)
+            button = HoverButton(panel, text, command, button_color=color, hover_color=themes.FIELD_GREEN)
+            button.pack(side="left", fill="x", expand=True, padx=4, ipady=10)
+            self.__run_buttons.append(button)
+        controls = tk.Frame(self.__step_scoring, bg=themes.CREAM_BALL)
+        controls.pack(fill="x", pady=(4, 8))
+        self.__control_panel = controls
+        swap_button = HoverButton(controls, "Swap strike", self.swap_strike)
+        swap_button.pack(side="left", padx=(0, 8))
+        change_button = HoverButton(controls, "Change batsman", self.open_change_batsman)
+        change_button.pack(side="left")
+        self.__event_panel = tk.Frame(self.__step_scoring, bg=themes.CREAM_BALL, padx=12, pady=8)
+        self.__result_label = tk.Label(self.__step_scoring, text="", bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.SCORE_FONT)
+        self.__scorecard_button = HoverButton(self.__step_scoring, "View scorecard", self.open_scorecard)
 
     # This method loads unfinished matches allowed for the signed-in user.
     def load_matches(self):
@@ -138,7 +183,7 @@ class ScoringScreen(tk.Frame):
                 continue
             if self.app.current_user.role == "Scorer" and match.scorer_username != self.app.current_user.username:
                 continue
-            label = str(match.match_id) + " | " + self.team_name(match.team1) + " vs " + self.team_name(match.team2)
+            label = self.team_name(match.team1) + " vs " + self.team_name(match.team2) + " (" + str(match.match_id) + ")"
             labels.append(label)
             self.__match_choices[label] = match
         self.__match_box["values"] = labels
@@ -158,20 +203,73 @@ class ScoringScreen(tk.Frame):
         self.__match = self.__match_choices.get(label)
         if self.__match is None:
             return
+        if not self.__match.innings_list:
+            try:
+                first_name = self.team_name(self.__match.team1)
+                second_name = self.team_name(self.__match.team2)
+                self.__match.reload_teams(first_name, second_name)
+                self.match_manager.save(self.__match)
+            except ValueError as error:
+                self.__toast = Toast(self, str(error), "error")
+                return
         self.update_player_choices()
-        self.refresh_scoreboard()
+        if self.__match.current_innings is not None:
+            self.show_step(3)
+            self.refresh_scoreboard()
 
-    # This method fills player selectors from both match teams.
-    def update_player_choices(self):
-        self.__player_choices = []
-        for team_value in [self.__match.team1, self.__match.team2]:
+    # This method moves to player setup for the selected match.
+    def next_to_players(self):
+        if self.__match is None:
+            self.__toast = Toast(self, "Select a match first", "error")
+            return
+        if self.__match.current_innings is not None and not self.__match.innings_finished():
+            self.show_step(3)
+            self.refresh_scoreboard()
+            return
+        for team_value in (self.__match.team1, self.__match.team2):
             team = self.resolve_team(team_value)
-            if team is not None:
-                for player in team.players:
-                    if player.name not in self.__player_choices:
-                        self.__player_choices.append(player.name)
-        for combo in self.__start_fields.values():
-            combo["values"] = self.__player_choices
+            if team is None or len(team.players) < 2:
+                team_name = self.team_name(team_value)
+                self.__toast = Toast(self, team_name + " needs at least 2 players. Add them in Manage Teams.", "error")
+                return
+        self.update_player_choices()
+        self.show_step(2)
+
+    # This method fills each player selector from the correct team.
+    def update_player_choices(self):
+        innings = self.__match.current_innings
+        if innings is not None and not self.__match.innings_finished():
+            batting_team = innings.batting_team
+            bowling_team = innings.bowling_team
+        else:
+            batting_team, bowling_team = self.__match.get_first_batting_teams()
+        if self.__match.innings_list and (innings is None or self.__match.innings_finished()):
+            batting_team, bowling_team = bowling_team, batting_team
+        self.__setup_batting_team = batting_team
+        self.__setup_bowling_team = bowling_team
+        self.__teams_label.configure(
+            text="Batting: " + self.team_name(batting_team) + "   |   Bowling: " + self.team_name(bowling_team)
+        )
+        self.__batting_choices = self.team_player_names(batting_team)
+        self.__bowling_choices = self.team_player_names(bowling_team)
+        self.__start_fields["Striker"]["values"] = self.__batting_choices
+        self.__start_fields["Non-striker"]["values"] = self.__batting_choices
+        self.__start_fields["Bowler"]["values"] = self.__bowling_choices
+        self.__player_choices = self.__batting_choices + self.__bowling_choices
+        for field_name in ("Striker", "Non-striker"):
+            if self.__batting_choices:
+                self.__start_fields[field_name].current(0)
+        if self.__bowling_choices:
+            self.__start_fields["Bowler"].current(0)
+
+    # This method returns the names from one team roster.
+    def team_player_names(self, team_value):
+        names = []
+        team = self.resolve_team(team_value)
+        if team is not None:
+            for player in team.players:
+                names.append(player.name)
+        return names
 
     # This method returns a Team object for a team or team name.
     def resolve_team(self, team_value):
@@ -190,9 +288,16 @@ class ScoringScreen(tk.Frame):
         if not striker or not non_striker or not bowler or striker == non_striker:
             self.__toast = Toast(self, "Choose two different batters and a bowler", "error")
             return
-        self.__match.start_innings(striker, non_striker, bowler)
-        self.match_manager.save(self.__match)
-        self.refresh_scoreboard()
+        try:
+            if self.__match.innings_list:
+                self.__match.start_second_innings(striker, non_striker, bowler)
+            else:
+                self.__match.start_innings(striker, non_striker, bowler)
+            self.match_manager.save(self.__match)
+            self.show_step(3)
+            self.refresh_scoreboard()
+        except ValueError as error:
+            self.__toast = Toast(self, str(error), "error")
 
     # This method refreshes score, batter, bowler, and over details.
     def refresh_scoreboard(self):
@@ -205,11 +310,14 @@ class ScoringScreen(tk.Frame):
             return
         self.__start_panel.pack_forget()
         batting_team = self.team_name(innings.batting_team)
+        bowling_team = self.team_name(innings.bowling_team)
+        self.__teams_label.configure(text="Batting: " + batting_team + "   |   Bowling: " + bowling_team)
         self.__score_label.configure(text=batting_team + " " + str(innings.runs) + "/" + str(innings.wickets))
-        details = "Overs " + innings.overs_text + "    Run rate " + str(innings.run_rate)
+        details = "Overs " + innings.overs_text + " | Run rate " + str(innings.run_rate)
         target = self.__match.target
         if target:
-            details += "    Target " + str(target) + "    Runs needed " + str(max(0, target - innings.runs))
+            balls_left = max(0, self.__match.overs * 6 - innings.legal_balls)
+            details += " | Target " + str(target) + " | Need " + str(max(0, target - innings.runs)) + " from " + str(balls_left) + " balls"
         self.__details_label.configure(text=details)
         self.refresh_batsmen(innings)
         bowler = innings.bowler
@@ -229,19 +337,21 @@ class ScoringScreen(tk.Frame):
     def refresh_batsmen(self, innings):
         for child in self.__player_panel.winfo_children():
             child.destroy()
-        title = tk.Label(self.__player_panel, text="Batsmen", bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.HEADER_FONT)
-        title.pack(anchor="w")
-        for batter_name in [innings.striker, innings.non_striker]:
+        headers = ["Name", "Runs", "Balls", "4s", "6s", "SR"]
+        for column in range(len(headers)):
+            label = tk.Label(self.__player_panel, text=headers[column], bg=themes.PITCH_GREEN, fg=themes.WHITE, font=themes.LABEL_FONT)
+            label.grid(row=0, column=column, sticky="ew", padx=2, pady=2)
+        for row, batter_name in enumerate([innings.striker, innings.non_striker], start=1):
             player = batter_name
             if isinstance(player, str):
                 player = self.find_player(player, innings.batting_team)
             if player is None:
                 continue
             marker = " *" if player.name == self.player_name(innings.striker) else ""
-            line = player.name + marker + "    " + str(player.runs) + " (" + str(player.balls) + ")"
-            line += "    4s " + str(player.fours) + "    6s " + str(player.sixes) + "    SR " + str(player.strike_rate)
-            label = tk.Label(self.__player_panel, text=line, bg=themes.CREAM_BALL, fg=themes.INK, font=themes.LABEL_FONT, anchor="w")
-            label.pack(fill="x", pady=2)
+            values = [player.name + marker, str(player.runs), str(player.balls), str(player.fours), str(player.sixes), str(player.strike_rate)]
+            for column in range(len(values)):
+                label = tk.Label(self.__player_panel, text=values[column], bg=themes.CREAM_BALL, fg=themes.INK, font=themes.LABEL_FONT, anchor="w")
+                label.grid(row=row, column=column, sticky="ew", padx=3, pady=2)
 
     # This method converts a batter value to a player name.
     def player_name(self, player):
@@ -277,20 +387,42 @@ class ScoringScreen(tk.Frame):
         if self.__match is None or self.__match.current_innings is None:
             self.__toast = Toast(self, "Choose and start a match first", "error")
             return
-        self.__match.add_delivery(delivery)
-        self.match_manager.save(self.__match)
-        self.refresh_scoreboard()
+        try:
+            self.__match.add_delivery(delivery)
+            self.match_manager.save(self.__match)
+            self.refresh_scoreboard()
+        except ValueError as error:
+            self.__toast = Toast(self, str(error), "error")
+            return
         if flash:
             self.flash_score()
         if self.__match.is_finished():
-            self.__toast = Toast(self, str(self.__match.result), "success")
-            self.after(1200, self.open_scorecard)
+            self.show_match_result()
         elif self.__match.innings_finished():
             self.open_second_innings_dialog()
         elif self.__match.needs_new_batsman():
             self.open_player_dialog("New batsman", "batsman")
         elif self.__match.needs_new_bowler():
             self.open_player_dialog("New bowler", "bowler")
+
+    # This method displays the match result and scorecard button.
+    def show_match_result(self):
+        for button in self.__run_buttons:
+            button.configure(state="disabled")
+        for button in self.__control_panel.winfo_children():
+            button.configure(state="disabled")
+        self.__result_label.configure(text=self.__match.result)
+        self.__result_label.pack(pady=12)
+        self.__scorecard_button.pack()
+        self.__toast = Toast(self, str(self.__match.result), "success")
+
+    # This method swaps the two batters and saves the match.
+    def swap_strike(self):
+        if self.__match is None or self.__match.current_innings is None:
+            return
+        self.__match.current_innings.swap_strike()
+        self.match_manager.save(self.__match)
+        self.refresh_scoreboard()
 
     # This method briefly highlights the score after a boundary or wicket.
     def flash_score(self):
@@ -301,21 +433,76 @@ class ScoringScreen(tk.Frame):
     def restore_score_color(self):
         self.__score_label.configure(fg=themes.WHITE)
 
-    # This method displays the new-player selector in a small window.
+    # This method shows the next player selector inside the scoring step.
     def open_player_dialog(self, title, player_type):
-        dialog = tk.Toplevel(self)
-        dialog.title(title)
-        dialog.configure(bg=themes.CREAM_BALL)
-        dialog.geometry("320x150")
-        self.__dialog = dialog
-        label = tk.Label(dialog, text=title, bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.HEADER_FONT)
-        label.pack(padx=18, pady=(18, 8))
-        self.__dialog_combo = ttk.Combobox(dialog, values=self.__player_choices, state="readonly", style="CricScore.TCombobox")
-        self.__dialog_combo.pack(fill="x", padx=18)
-        self.__dialog_type = player_type
-        button = HoverButton(dialog, "Continue", self.save_new_player)
-        button.pack(pady=12)
-        dialog.grab_set()
+        self.__event_type = player_type
+        for button in self.__run_buttons:
+            button.configure(state="disabled")
+        for child in self.__event_panel.winfo_children():
+            child.destroy()
+        label = tk.Label(self.__event_panel, text=title, bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.HEADER_FONT)
+        label.pack(anchor="w")
+        innings = self.__match.current_innings
+        choices = self.eligible_batters(innings) if player_type == "batsman" else self.eligible_bowlers(innings)
+        self.__dialog_combo = ttk.Combobox(self.__event_panel, values=choices, state="readonly", style="CricScore.TCombobox")
+        self.__dialog_combo.pack(fill="x", pady=6)
+        if choices:
+            self.__dialog_combo.current(0)
+        button = HoverButton(self.__event_panel, "Continue", self.save_new_player)
+        button.pack(anchor="e")
+        self.__event_panel.pack(fill="x", pady=8)
+
+    # This method lists unused batters who are not out.
+    def eligible_batters(self, innings):
+        choices = []
+        active_names = [self.player_name(innings.striker), self.player_name(innings.non_striker)]
+        team = self.resolve_team(innings.batting_team)
+        if team is not None:
+            for player in team.players:
+                if player.name not in active_names and not player.is_out and player.runs == 0 and player.balls == 0:
+                    choices.append(player.name)
+        return choices
+
+    # This method lists bowlers except the previous over's bowler.
+    def eligible_bowlers(self, innings):
+        choices = []
+        previous = innings.previous_bowler
+        previous_name = self.player_name(previous) if previous is not None else ""
+        team = self.resolve_team(innings.bowling_team)
+        if team is not None:
+            for player in team.players:
+                if player.name != previous_name:
+                    choices.append(player.name)
+        return choices
+
+    # This method opens the inline panel to change a batter manually.
+    def open_change_batsman(self):
+        if self.__match is None or self.__match.current_innings is None:
+            self.__toast = Toast(self, "Start an innings first", "error")
+            return
+        innings = self.__match.current_innings
+        self.__event_type = "replace"
+        for button in self.__run_buttons:
+            button.configure(state="disabled")
+        for child in self.__event_panel.winfo_children():
+            child.destroy()
+        label = tk.Label(self.__event_panel, text="Change batsman", bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.HEADER_FONT)
+        label.pack(anchor="w")
+        self.__old_batter_combo = ttk.Combobox(
+            self.__event_panel,
+            values=(self.player_name(innings.striker), self.player_name(innings.non_striker)),
+            state="readonly",
+            style="CricScore.TCombobox",
+        )
+        self.__old_batter_combo.pack(fill="x", pady=4)
+        self.__old_batter_combo.current(0)
+        self.__dialog_combo = ttk.Combobox(self.__event_panel, values=self.eligible_batters(innings), state="readonly", style="CricScore.TCombobox")
+        self.__dialog_combo.pack(fill="x", pady=4)
+        if self.__dialog_combo["values"]:
+            self.__dialog_combo.current(0)
+        button = HoverButton(self.__event_panel, "Continue", self.save_new_player)
+        button.pack(anchor="e")
+        self.__event_panel.pack(fill="x", pady=8)
 
     # This method saves the selected replacement batter or bowler.
     def save_new_player(self):
@@ -323,52 +510,40 @@ class ScoringScreen(tk.Frame):
         if not name:
             self.__toast = Toast(self, "Choose a player", "error")
             return
-        if self.__dialog_type == "batsman":
-            self.__match.set_new_batsman(name)
-        else:
-            self.__match.set_new_bowler(name)
-        self.match_manager.save(self.__match)
-        self.__dialog.destroy()
+        try:
+            if self.__event_type == "batsman":
+                self.__match.set_new_batsman(name)
+            elif self.__event_type == "bowler":
+                self.__match.set_new_bowler(name)
+            else:
+                self.__match.replace_batsman(self.__old_batter_combo.get(), name)
+            self.match_manager.save(self.__match)
+        except ValueError as error:
+            self.__toast = Toast(self, str(error), "error")
+            return
+        self.__event_panel.pack_forget()
+        for button in self.__run_buttons:
+            button.configure(state="normal")
         self.refresh_scoreboard()
+        if self.__match.needs_new_bowler():
+            self.open_player_dialog("Next bowler", "bowler")
 
-    # This method asks for the second innings opening players.
+    # This method prepares the second innings player step.
     def open_second_innings_dialog(self):
-        dialog = tk.Toplevel(self)
-        dialog.title("Start second innings")
-        dialog.configure(bg=themes.CREAM_BALL)
-        dialog.geometry("360x260")
-        self.__dialog = dialog
-        title = tk.Label(dialog, text="Start second innings", bg=themes.CREAM_BALL, fg=themes.PITCH_GREEN, font=themes.HEADER_FONT)
-        title.pack(pady=(16, 8))
-        self.__second_fields = {}
-        for field_name in ["Striker", "Non-striker", "Bowler"]:
-            label = tk.Label(dialog, text=field_name, bg=themes.CREAM_BALL, fg=themes.INK, font=themes.LABEL_FONT)
-            label.pack(anchor="w", padx=20)
-            combo = ttk.Combobox(dialog, values=self.__player_choices, state="readonly", style="CricScore.TCombobox")
-            combo.pack(fill="x", padx=20, pady=(0, 4))
-            self.__second_fields[field_name] = combo
-        button = HoverButton(dialog, "Start innings", self.start_second_innings)
-        button.pack(pady=10)
-        dialog.grab_set()
+        target = self.__match.current_innings.runs + 1
+        self.__toast = Toast(self, "First innings complete. Target: " + str(target), "info")
+        self.update_player_choices()
+        self.show_step(2)
 
     # This method starts and saves the second innings.
     def start_second_innings(self):
-        striker = self.__second_fields["Striker"].get()
-        non_striker = self.__second_fields["Non-striker"].get()
-        bowler = self.__second_fields["Bowler"].get()
-        if not striker or not non_striker or not bowler or striker == non_striker:
-            self.__toast = Toast(self, "Choose two different batters and a bowler", "error")
-            return
-        self.__match.start_second_innings(striker, non_striker, bowler)
-        self.match_manager.save(self.__match)
-        self.__dialog.destroy()
-        self.refresh_scoreboard()
+        self.start_first_innings()
 
     # This method opens the scorecard for a finished match.
     def open_scorecard(self):
         from frontend.scorecard_screen import ScorecardScreen
 
-        fade_switch(self.app, ScorecardScreen, match_id=self.__match.match_id)
+        self.app.show_screen(ScorecardScreen, match_id=self.__match.match_id)
 
     # This method adds a zero-run delivery.
     def score_zero(self):
@@ -410,4 +585,4 @@ class ScoringScreen(tk.Frame):
     def go_back(self):
         from frontend.dashboard_screen import DashboardScreen
 
-        fade_switch(self.app, DashboardScreen)
+        self.app.show_screen(DashboardScreen)

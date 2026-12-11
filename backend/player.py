@@ -5,8 +5,9 @@
 # Player stores batting and bowling statistics for one person.
 class Player:
     # This method creates a player with zero statistics.
-    def __init__(self, name):
+    def __init__(self, name, role="Batsman"):
         self.__name = name
+        self.__role = role
         self.__runs = 0
         self.__balls = 0
         self.__fours = 0
@@ -20,6 +21,11 @@ class Player:
     @property
     def name(self):
         return self.__name
+
+    # This property returns the player's team role.
+    @property
+    def role(self):
+        return self.__role
 
     # This property returns the player's batting runs.
     @property
@@ -108,6 +114,7 @@ class Player:
     def to_dict(self):
         return {
             "name": self.__name,
+            "role": self.__role,
             "runs": self.__runs,
             "balls": self.__balls,
             "fours": self.__fours,
@@ -121,7 +128,7 @@ class Player:
     # This static method restores a player from saved data.
     @staticmethod
     def from_dict(data):
-        player = Player(data.get("name", ""))
+        player = Player(data.get("name", ""), data.get("role", "Batsman"))
         player.__runs = data.get("runs", 0)
         player.__balls = data.get("balls", 0)
         player.__fours = data.get("fours", 0)

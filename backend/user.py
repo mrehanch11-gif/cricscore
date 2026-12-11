@@ -80,8 +80,10 @@ class Admin(User):
         menu = ["Manage Teams"]
         menu.append("Create Match")
         menu.append("Score Match")
+        menu.append("Live Score")
         menu.append("View Scorecards")
         menu.append("Match History")
+        menu.append("Player Stats")
         menu.append("Manage Users")
         return menu
 
@@ -92,9 +94,13 @@ class Scorer(User):
 
     # This method overrides the parent method with the Scorer menu.
     def get_menu_items(self):
-        menu = ["Score Match"]
+        menu = ["Manage Teams"]
+        menu.append("Create Match")
+        menu.append("Score Match")
+        menu.append("Live Score")
         menu.append("View Scorecards")
         menu.append("Match History")
+        menu.append("Player Stats")
         return menu
 
 
@@ -104,6 +110,8 @@ class Viewer(User):
 
     # This method overrides the parent method with the Viewer menu.
     def get_menu_items(self):
-        menu = ["View Scorecards"]
+        menu = ["Live Score"]
+        menu.append("View Scorecards")
         menu.append("Match History")
+        menu.append("Player Stats")
         return menu

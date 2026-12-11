@@ -146,6 +146,24 @@ class Innings:
         self.__new_batsman_needed = False
         return True
 
+    # This method replaces either active batter with an unused player.
+    def replace_batsman(self, old_name, new_name):
+        old_player = self.__batting_team.get_player(old_name)
+        new_player = self.__batting_team.get_player(new_name)
+        if old_player is None or new_player is None or old_player is new_player:
+            raise ValueError("Choose an active batter and a different player.")
+        if new_player is self.__striker or new_player is self.__non_striker or new_player.is_out:
+            raise ValueError("Choose a player who has not batted and is not out.")
+        if new_player.runs != 0 or new_player.balls != 0:
+            raise ValueError("Choose a player who has not batted and is not out.")
+        if old_player is self.__striker:
+            self.__striker = new_player
+        elif old_player is self.__non_striker:
+            self.__non_striker = new_player
+        else:
+            raise ValueError("The selected batter is not currently batting.")
+        self.__new_batsman_needed = False
+
     # This method reports whether a new bowler is required.
     def needs_new_bowler(self):
         return self.__new_bowler_needed
@@ -290,27 +308,35 @@ class Match:
     def result(self):
         return self.__result
 
+    # This method returns the first batting and bowling teams from the toss.
+    def get_first_batting_teams(self):
+        toss_team = self.__team1
+        other_team = self.__team2
+        if self.__toss_winner.lower() == self.__team2.name.lower():
+            toss_team = self.__team2
+            other_team = self.__team1
+        if self.__toss_decision.lower() == "bat":
+            return toss_team, other_team
+        return other_team, toss_team
+
+    # This method reloads saved teams before the match begins.
+    def reload_teams(self, team1, team2):
+        if self.__innings_list:
+            raise ValueError("Teams can only be reloaded before the match starts.")
+        team_manager = TeamManager()
+        match_manager = MatchManager(team_manager=team_manager)
+        saved_team1 = team_manager.get(team1)
+        saved_team2 = team_manager.get(team2)
+        if saved_team1 is None or saved_team2 is None:
+            raise ValueError("Both teams must still exist.")
+        self.__team1 = match_manager.fresh_team(saved_team1)
+        self.__team2 = match_manager.fresh_team(saved_team2)
+
     # This method starts the innings selected by the toss.
     def start_innings(self, striker, non_striker, bowler):
         if self.__status == "completed" or self.__current_innings is not None:
             raise ValueError("This match cannot start another first innings.")
-        batting_team = self.__team1
-        bowling_team = self.__team2
-        toss_name = self.__toss_winner
-        if self.__toss_decision.lower() == "bat":
-            if toss_name == self.__team2.name:
-                batting_team = self.__team2
-                bowling_team = self.__team1
-            elif toss_name == self.__team1.name:
-                batting_team = self.__team1
-                bowling_team = self.__team2
-        else:
-            if toss_name == self.__team1.name:
-                batting_team = self.__team2
-                bowling_team = self.__team1
-            elif toss_name == self.__team2.name:
-                batting_team = self.__team1
-                bowling_team = self.__team2
+        batting_team, bowling_team = self.get_first_batting_teams()
         innings = Innings(batting_team, bowling_team)
         innings.start(striker, non_striker, bowler)
         self.__current_innings = innings
@@ -333,6 +359,12 @@ class Match:
     # This method replaces the dismissed striker.
     def set_new_batsman(self, name):
         return self.__current_innings.set_new_batsman(name)
+
+    # This method replaces one of the active batters with an unused player.
+    def replace_batsman(self, old_name, new_name):
+        if self.__current_innings is None:
+            raise ValueError("Start an innings before changing batters.")
+        self.__current_innings.replace_batsman(old_name, new_name)
 
     # This method reports whether a new bowler is required.
     def needs_new_bowler(self):
@@ -364,12 +396,9 @@ class Match:
             raise ValueError("The first innings must finish before the chase.")
         first_innings = self.__innings_list[0]
         self.__target = first_innings.runs + 1
-        if first_innings.batting_team is self.__team1:
-            batting_team = self.__team2
-            bowling_team = self.__team1
-        else:
-            batting_team = self.__team1
-            bowling_team = self.__team2
+        first_batting_team, first_bowling_team = self.get_first_batting_teams()
+        batting_team = first_bowling_team
+        bowling_team = first_batting_team
         innings = Innings(batting_team, bowling_team)
         innings.start(striker, non_striker, bowler)
         self.__current_innings = innings
@@ -478,7 +507,7 @@ class MatchManager:
     def fresh_team(self, original_team):
         team = Team(original_team.name)
         for player in original_team.players:
-            team.add_player(player.name)
+            team.add_player(player.name, player.role)
         return team
 
     # This method chooses the next sequential match ID.

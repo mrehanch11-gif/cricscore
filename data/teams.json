@@ -1,6 +1,89 @@
 [
     {
         "name": "Pakistan",
-        "players": []
+        "players": [
+            {
+                "name": "ali",
+                "role": "Batsman",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "ahmed",
+                "role": "All-rounder",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            }
+        ]
+    },
+    {
+        "name": "india",
+        "players": [
+            {
+                "name": "rohit",
+                "role": "Batsman",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "virat",
+                "role": "Bowler",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            }
+        ]
+    },
+    {
+        "name": "America",
+        "players": [
+            {
+                "name": "shan",
+                "role": "Batsman",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            },
+            {
+                "name": "salt",
+                "role": "Bowler",
+                "runs": 0,
+                "balls": 0,
+                "fours": 0,
+                "sixes": 0,
+                "is_out": false,
+                "balls_bowled": 0,
+                "runs_conceded": 0,
+                "wickets": 0
+            }
+        ]
     }
 ]

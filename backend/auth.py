@@ -88,9 +88,10 @@ class AuthManager:
         if not valid:
             return False, message
 
-        valid, message = self.validate_role_code(role, role_code)
-        if not valid:
-            return False, message
+        if role != "Viewer":
+            valid, message = self.validate_role_code(role, role_code)
+            if not valid:
+                return False, message
 
         if password != confirm_password:
             return False, "Passwords do not match."
@@ -111,6 +112,33 @@ class AuthManager:
         if not isinstance(users, list):
             users = []
 
+        new_user = user_class(full_name, username, password_hash, salt)
+        users.append(new_user.to_dict())
+        self.storage.save("users.json", users)
+        return True, ""
+
+    # This method adds an account without checking a role code.
+    def admin_add_user(self, full_name, username, role, password):
+        valid, message = self.validate_name(full_name)
+        if not valid:
+            return False, message
+        valid, message = self.validate_username(username)
+        if not valid:
+            return False, message
+        valid, message = self.validate_password(password)
+        if not valid:
+            return False, message
+
+        classes = {"Admin": Admin, "Scorer": Scorer, "Viewer": Viewer}
+        user_class = classes.get(role)
+        if user_class is None:
+            return False, "Invalid role."
+
+        salt = secrets.token_hex(16)
+        password_hash = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
+        users = self.storage.load("users.json")
+        if not isinstance(users, list):
+            users = []
         new_user = user_class(full_name, username, password_hash, salt)
         users.append(new_user.to_dict())
         self.storage.save("users.json", users)

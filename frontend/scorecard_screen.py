@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from frontend import themes
-from frontend.widgets import GradientFrame, HoverButton, Toast, apply_ttk_style, fade_switch
+from frontend.widgets import HoverButton, Toast, apply_ttk_style
 
 
 # ScorecardScreen shows batting and bowling details for a saved match.
@@ -31,10 +31,10 @@ class ScorecardScreen(tk.Frame):
 
     # This method builds the dashboard back button and match title.
     def build_header(self):
-        header = GradientFrame(self, themes.PITCH_GREEN, themes.FIELD_GREEN, height=68)
+        header = tk.Frame(self, bg=themes.PITCH_GREEN, height=68, padx=24, pady=10)
         header.pack(fill="x")
-        body = header.content
-        body.configure(bg=themes.PITCH_GREEN, padx=24, pady=10)
+        header.pack_propagate(False)
+        body = header
         back = HoverButton(body, "← Back to Dashboard", self.go_back)
         back.pack(side="left")
         self.__title = tk.Label(body, text="Scorecards", bg=themes.PITCH_GREEN, fg=themes.WHITE, font=themes.HEADER_FONT)
@@ -180,4 +180,4 @@ class ScorecardScreen(tk.Frame):
     def go_back(self):
         from frontend.dashboard_screen import DashboardScreen
 
-        fade_switch(self.app, DashboardScreen)
+        self.app.show_screen(DashboardScreen)

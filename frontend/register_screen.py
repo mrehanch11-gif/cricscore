@@ -6,7 +6,7 @@ from tkinter import ttk
 
 from backend.auth import AuthManager
 from frontend import themes
-from frontend.widgets import BackgroundImage, ModernEntry, RoundedButton, RoundedCard, Toast, apply_ttk_style, fade_switch, slide_up
+from frontend.widgets import BackgroundImage, HoverButton, ModernEntry, Toast, apply_ttk_style
 
 
 # RegisterScreen displays the CricScore brand and account form.
@@ -51,13 +51,12 @@ class RegisterScreen(tk.Frame):
         self.__brand.place(relx=0.24, rely=0.5, anchor="center")
         self.build_brand()
 
-        self.__card = RoundedCard(self, bg=themes.CREAM_BALL, width=460, height=630)
-        self.__card.place(relx=0.75, rely=0.54, anchor="center")
-        self.__card_body = self.__card.content
-        self.__card_body.configure(padx=24, pady=12)
+        self.__card = tk.Frame(self, bg=themes.CREAM_BALL, relief="flat", bd=0, padx=24, pady=12, width=460, height=630)
+        self.__card.pack_propagate(False)
+        self.__card.place(relx=0.75, rely=0.5, anchor="center")
+        self.__card_body = self.__card
         self.build_form()
         self.build_buttons()
-        slide_up(self.__card, 0.5)
 
     # This method displays the logo, title, and animated tagline.
     def build_brand(self):
@@ -104,7 +103,11 @@ class RegisterScreen(tk.Frame):
         self.add_field("Username", "Choose a username")
         self.add_role_field()
         self.add_field("Role code", "Enter your role code")
+        self.__fields["Role code"].pack_forget()
+        self.__errors["Role code"].pack_forget()
+        self.__role_box.bind("<<ComboboxSelected>>", self.update_role_code_visibility)
         self.__password_entry = self.add_field("Password", "Create a password", password=True)
+        self.update_role_code_visibility()
         self.build_strength_bar()
         self.add_field("Confirm password", "Enter password again", password=True)
 
@@ -142,6 +145,16 @@ class RegisterScreen(tk.Frame):
         error = tk.Label(self.__card_body, text="", bg=themes.CREAM_BALL, fg=themes.LEATHER_RED, font=themes.LABEL_FONT, anchor="w")
         error.pack(fill="x")
         self.__errors["Role"] = error
+
+    # This method shows role code only for Admin and Scorer.
+    def update_role_code_visibility(self, event=None):
+        role = self.__role_values.get(self.__role_box.get(), "")
+        if role == "Viewer":
+            self.__fields["Role code"].pack_forget()
+            self.__errors["Role code"].pack_forget()
+        else:
+            self.__fields["Role code"].pack(fill="x", pady=(0, 1), before=self.__password_entry)
+            self.__errors["Role code"].pack(fill="x", before=self.__password_entry)
 
     # This method creates the password strength bar and text.
     def build_strength_bar(self):
@@ -182,9 +195,8 @@ class RegisterScreen(tk.Frame):
 
     # This method creates the account button and login link.
     def build_buttons(self):
-        button = RoundedButton(self.__card_body, "Create account", self.handle_register, width=340, height=48)
+        button = HoverButton(self.__card_body, "Create account", self.handle_register)
         button.pack(fill="x", pady=(5, 8))
-        self.after(450, button.pulse_once)
         self.__login_link = tk.Label(
             self.__card_body,
             text="Already have an account? Log in",
@@ -218,7 +230,9 @@ class RegisterScreen(tk.Frame):
         username = self.__fields["Username"].get().strip()
         role_label = self.__role_box.get()
         role = self.__role_values.get(role_label, "")
-        role_code = self.__fields["Role code"].get().strip()
+        role_code = ""
+        if role != "Viewer":
+            role_code = self.__fields["Role code"].get().strip()
         password = self.__fields["Password"].get()
         confirm_password = self.__fields["Confirm password"].get()
         has_error = False
@@ -231,10 +245,11 @@ class RegisterScreen(tk.Frame):
         if not valid:
             self.__errors["Username"].configure(text=message)
             has_error = True
-        valid, message = self.auth.validate_role_code(role, role_code)
-        if not valid:
-            self.__errors["Role code"].configure(text=message)
-            has_error = True
+        if role != "Viewer":
+            valid, message = self.auth.validate_role_code(role, role_code)
+            if not valid:
+                self.__errors["Role code"].configure(text=message)
+                has_error = True
         valid, message = self.auth.validate_password(password)
         if not valid:
             self.__errors["Password"].configure(text=message)
@@ -261,4 +276,4 @@ class RegisterScreen(tk.Frame):
 
         self.unbind_all("<Return>")
         self.unbind_all("<KeyRelease>")
-        fade_switch(self.app, LoginScreen)
+        self.app.show_screen(LoginScreen)

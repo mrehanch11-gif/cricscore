@@ -7,7 +7,7 @@ from tkinter import ttk
 
 from backend.storage import Storage
 from frontend import themes
-from frontend.widgets import GradientFrame, IconLabel, RoundedButton, RoundedCard, Toast, apply_ttk_style, fade_switch
+from frontend.widgets import HoverButton, IconLabel, Toast, apply_ttk_style
 
 
 # DashboardScreen shows navigation, statistics, and match history.
@@ -21,7 +21,6 @@ class DashboardScreen(tk.Frame):
         self.__toast = None
         self.__clock_label = None
         self.__stat_labels = {}
-        self.__primary_menu_button = None
         self.__stat_targets = self.get_stat_targets()
         self.__stat_cards = []
         self.__card_contents = {}
@@ -31,10 +30,10 @@ class DashboardScreen(tk.Frame):
 
     # This method builds the fixed-width navigation sidebar.
     def build_sidebar(self):
-        self.__sidebar = GradientFrame(self, themes.PITCH_GREEN, themes.FIELD_GREEN, width=230)
+        self.__sidebar = tk.Frame(self, bg=themes.PITCH_GREEN, width=230)
         self.__sidebar.pack(side="left", fill="y")
-        self.__sidebar_body = self.__sidebar.content
-        self.__sidebar_body.configure(bg=themes.PITCH_GREEN)
+        self.__sidebar.pack_propagate(False)
+        self.__sidebar_body = self.__sidebar
         self.build_sidebar_brand()
         self.build_sidebar_menu()
         self.build_logout_button()
@@ -92,19 +91,17 @@ class DashboardScreen(tk.Frame):
             icon = IconLabel(row, icon_name, emoji)
             icon.configure(bg=themes.PITCH_GREEN, fg=themes.WHITE)
             icon.pack(side="left", padx=(8, 4))
-            button = RoundedButton(
+            button = HoverButton(
                 row,
                 item,
                 self.get_menu_action(item),
                 button_color=themes.PITCH_GREEN,
                 hover_color=themes.FIELD_GREEN,
-                width=150,
-                height=44,
+                anchor="w",
+                padx=7,
+                pady=10,
             )
             button.pack(side="left", fill="x", expand=True)
-            if self.__primary_menu_button is None:
-                self.__primary_menu_button = button
-                self.after(450, button.pulse_once)
             icon.bind("<Enter>", self.on_menu_enter)
             icon.bind("<Leave>", self.on_menu_leave)
             button.bind("<Enter>", self.on_menu_enter, add="+")
@@ -112,14 +109,13 @@ class DashboardScreen(tk.Frame):
 
     # This method adds a red logout button at the sidebar bottom.
     def build_logout_button(self):
-        logout = RoundedButton(
+        logout = HoverButton(
             self.__sidebar_body,
             "Log out",
             self.handle_logout,
             button_color=themes.LEATHER_RED,
             hover_color=themes.FIELD_GREEN,
-            width=185,
-            height=48,
+            pady=10,
         )
         logout.pack(side="bottom", fill="x", padx=16, pady=18)
 
@@ -135,10 +131,10 @@ class DashboardScreen(tk.Frame):
 
     # This method displays the greeting, role badge, and live date and time.
     def build_top_bar(self, parent):
-        top_bar = GradientFrame(parent, themes.PITCH_GREEN, themes.FIELD_GREEN, height=72)
+        top_bar = tk.Frame(parent, bg=themes.PITCH_GREEN, height=72, padx=14, pady=8)
         top_bar.grid(row=0, column=0, sticky="ew", pady=(0, 22))
-        top_bar_body = top_bar.content
-        top_bar_body.configure(bg=themes.PITCH_GREEN, padx=14, pady=8)
+        top_bar.grid_propagate(False)
+        top_bar_body = top_bar
         top_bar_body.grid_columnconfigure(0, weight=1)
         self.__greeting = tk.Label(top_bar_body, bg=themes.PITCH_GREEN, fg=themes.WHITE, font=themes.TITLE_FONT, anchor="w")
         self.__greeting.grid(row=0, column=0, sticky="w")
@@ -169,11 +165,10 @@ class DashboardScreen(tk.Frame):
 
         for column in range(len(name_list)):
             stats.grid_columnconfigure(column, weight=1, uniform="stats")
-            card = RoundedCard(stats, bg=themes.CREAM_BALL, width=230, height=150, corner_radius=20)
+            card = tk.Frame(stats, bg=themes.CREAM_BALL, relief="flat", bd=0, padx=13, pady=12)
             card.grid(row=0, column=column, sticky="nsew", padx=6)
             self.__stat_cards.append(card)
-            card_body = card.content
-            card_body.configure(padx=13, pady=12)
+            card_body = card
             icon_name, emoji = icon_list[column]
             icon = IconLabel(card_body, icon_name, emoji)
             icon.configure(bg=themes.CREAM_BALL)
@@ -261,7 +256,7 @@ class DashboardScreen(tk.Frame):
 
     # This method applies one background color to a card and its contents.
     def set_stat_card_color(self, card, color):
-        card.set_color(color)
+        card.configure(bg=color)
         for child in self.__card_contents[card]:
             child.configure(bg=color)
 
@@ -356,7 +351,7 @@ class DashboardScreen(tk.Frame):
         self.app.current_user = None
         from frontend.login_screen import LoginScreen
 
-        fade_switch(self.app, LoginScreen)
+        self.app.show_screen(LoginScreen)
 
     # This method turns a menu row green while the pointer is over it.
     def on_menu_enter(self, event):
@@ -388,34 +383,34 @@ class DashboardScreen(tk.Frame):
     def open_team_screen(self):
         from frontend.team_screen import TeamScreen
 
-        fade_switch(self.app, TeamScreen)
+        self.app.show_screen(TeamScreen)
 
     # This method opens match setup.
     def open_match_setup(self):
         from frontend.match_setup_screen import MatchSetupScreen
 
-        fade_switch(self.app, MatchSetupScreen)
+        self.app.show_screen(MatchSetupScreen)
 
     # This method opens live scoring.
     def open_scoring(self):
         from frontend.scoring_screen import ScoringScreen
 
-        fade_switch(self.app, ScoringScreen)
+        self.app.show_screen(ScoringScreen)
 
     # This method opens scorecards.
     def open_scorecards(self):
         from frontend.scorecard_screen import ScorecardScreen
 
-        fade_switch(self.app, ScorecardScreen)
+        self.app.show_screen(ScorecardScreen)
 
     # This method opens match history.
     def open_history(self):
         from frontend.history_screen import HistoryScreen
 
-        fade_switch(self.app, HistoryScreen)
+        self.app.show_screen(HistoryScreen)
 
     # This method opens user management.
     def open_users(self):
         from frontend.users_screen import UsersScreen
 
-        fade_switch(self.app, UsersScreen)
+        self.app.show_screen(UsersScreen)
