@@ -106,14 +106,18 @@ class AuthManager:
             return False, "Invalid role."
 
         salt = secrets.token_hex(16)
-        password_hash = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
+        password_hash = hashlib.pbkdf2_hmac(
+            "sha256", password.encode("utf-8"), salt.encode("utf-8"), 100000
+        ).hex()
 
         users = self.storage.load("users.json")
         if not isinstance(users, list):
             users = []
 
         new_user = user_class(full_name, username, password_hash, salt)
-        users.append(new_user.to_dict())
+        user_data = new_user.to_dict()
+        user_data["hash_type"] = "pbkdf2_sha256"
+        users.append(user_data)
         self.storage.save("users.json", users)
         return True, ""
 
@@ -135,12 +139,16 @@ class AuthManager:
             return False, "Invalid role."
 
         salt = secrets.token_hex(16)
-        password_hash = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
+        password_hash = hashlib.pbkdf2_hmac(
+            "sha256", password.encode("utf-8"), salt.encode("utf-8"), 100000
+        ).hex()
         users = self.storage.load("users.json")
         if not isinstance(users, list):
             users = []
         new_user = user_class(full_name, username, password_hash, salt)
-        users.append(new_user.to_dict())
+        user_data = new_user.to_dict()
+        user_data["hash_type"] = "pbkdf2_sha256"
+        users.append(user_data)
         self.storage.save("users.json", users)
         return True, ""
 
@@ -160,7 +168,15 @@ class AuthManager:
 
             salt = record.get("salt", "")
             password_text = str(password)
-            password_hash = hashlib.sha256((salt + password_text).encode("utf-8")).hexdigest()
+            hash_type = record.get("hash_type", "sha256")
+            if hash_type == "pbkdf2_sha256":
+                password_hash = hashlib.pbkdf2_hmac(
+                    "sha256", password_text.encode("utf-8"), salt.encode("utf-8"), 100000
+                ).hex()
+            elif hash_type == "sha256":
+                password_hash = hashlib.sha256((salt + password_text).encode("utf-8")).hexdigest()
+            else:
+                break
             saved_hash = record.get("password_hash", "")
 
             if not secrets.compare_digest(password_hash, saved_hash):
